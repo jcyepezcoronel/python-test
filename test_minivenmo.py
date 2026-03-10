@@ -57,7 +57,7 @@ class TestPay:
             self.carol.pay(self.bobby, 100.0, note="Dinner")
 
     def test_pay_negative_amount_raises(self):
-        with pytest.raises(ValueError, match="Amount must be positive."):
+        with pytest.raises(ValueError, match="Payment amount must be positive."):
             self.bobby.pay(self.carol, -10.0, note="Invalid payment")
 
     def test_pay_yourself_raises(self):
@@ -101,5 +101,43 @@ class TestFeed:
 
     def test_receiver_also_sees_payment(self):
         self.bobby.pay(self.carol, 5.0, "Coffee")
-        activity
+        feed_carol = self.app.render_feed("Carol")
         assert "Bobby paid Carol $5.00 for Coffee" in feed_carol
+
+# 4. add_friend + friends in feed
+
+class TestFriends:
+    def setup_method(self):
+        self.app = MiniVenmo()
+        self.bobby = self.app.create_user("Bobby", balance=100.0)
+        self.carol = self.app.create_user("Carol", balance=100.0)
+
+    def test_add_friend(self):
+        self.bobby.add_friend(self.carol)
+        assert self.carol in self.bobby.friends
+        assert self.bobby in self.carol.friends
+
+    def test_add_friend_idempotent(self):
+        self.bobby.add_friend(self.carol)
+        self.bobby.add_friend(self.carol)  # should not duplicate
+        assert self.bobby.friends.count(self.carol) == 1
+
+    def test_add_self_raises(self):
+        with pytest.raises(ValueError, match="Cannot add yourself as a friend."):
+            self.bobby.add_friend(self.bobby)
+
+    def test_friend_shows_in_feed(self):
+        """Q5: feed should show friend additions."""
+        self.bobby.pay(self.carol, 5.0, "Coffee")
+        self.bobby.add_friend(self.carol)
+        self.carol.pay(self.bobby, 15.0, "Lunch")
+
+        feed = self.app.render_feed()
+        assert "Bobby paid Carol $5.00 for Coffee" in feed
+        assert "Bobby and Carol became friends" in feed
+        assert "Carol paid Bobby $15.00 for Lunch" in feed
+
+    def test_user_feed_with_friends(self):
+        self.bobby.add_friend(self.carol)
+        feed = self.app.render_feed("Bobby")
+        assert "Bobby and Carol became friends" in feed

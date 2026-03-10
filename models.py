@@ -31,7 +31,7 @@ class CreditCard:
         # In a real app, this would call a payment processor
         return True  # Assume charge is always successful for this simulation
     
-    def __repre__(self):
+    def __repr__(self):
         return f"CreditCard(****{self.number[-4:]})"
 
 class Payment:
@@ -42,7 +42,7 @@ class Payment:
         self.note = note
         self.timestamp = datetime.now()
 
-    def __repre__(self):
+    def __repr__(self):
         return (
             f"{self.sender.name} paid {self.receiver.name} "
             f"${self.amount:.2f} for {self.note} at {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}"
@@ -93,11 +93,11 @@ class User:
             friend.friends.append(self)
             friend.feed.append(("friend", friend, self, datetime.now()))
 
-    def retrieve_activity(self): -> list:
+    def retrieve_activity(self) -> list:
         """Retrieve the user's activity feed."""
         return self.feed
 
-    def __repre__(self):
+    def __repr__(self):
         return f"User({self.name}, Balance: ${self.balance:.2f})"
 
 class MiniVenmo:
@@ -113,7 +113,7 @@ class MiniVenmo:
         self.users[name] = user
         return user
 
-    def get_user(self, name: str) -> User::
+    def get_user(self, name: str) -> User:
         """Retrieve a user by name."""
         return self.users.get(name)
 
@@ -144,3 +144,5 @@ class MiniVenmo:
             elif isinstance(item, tuple) and item[0] == "friend":
                 _, user1, user2, timestamp = item
                 lines.append(f"{user1.name} and {user2.name} became friends at {timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
+
+        return "\n".join(lines)
